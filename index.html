@@ -136,6 +136,10 @@
       transform: scale(1.015);
     }
 
+    .tool-card.primary.anniversary-puzzle-card::after {
+      background: linear-gradient(100deg, transparent 18%, rgba(24, 18, 30, .64));
+    }
+    .anniversary-puzzle-card .card-picture img { object-position: center 43%; }
     .tool-card.primary.festival-carnival-card::after {
       z-index: 0;
       background: linear-gradient(90deg, rgba(6, 11, 10, 0.02), rgba(6, 11, 10, 0.48));
@@ -715,6 +719,14 @@
             <h2 class="card-title">节日狂欢</h2>
             <p class="card-description"><span class="line">查看当前活动任务与奖励</span><span class="line">折扣商店和兑换内容</span></p>
             <span class="card-action">打开活动档案 <span aria-hidden="true">&#8594;</span></span>
+          </div>
+        </a>
+        <a class="tool-card primary anniversary-puzzle-card" href="anniversary-puzzle.html">
+          <picture class="card-picture"><img src="assets/anniversary-puzzle/banner.png" alt="十三周年拼图原画"></picture>
+          <div class="card-copy">
+            <h2 class="card-title">周年拼图</h2>
+            <p class="card-description"><span class="line">自选要点亮的周年拼图</span><span class="line">查看材料余额与奖励</span></p>
+            <span class="card-action">打开计算器 <span aria-hidden="true">&#8594;</span></span>
           </div>
         </a>
         <a class="tool-card primary recharge-rewards-card" href="recharge-rewards.html">

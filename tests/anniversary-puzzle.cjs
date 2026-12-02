@@ -1,0 +1,24 @@
+"use strict";
+const assert=require("node:assert/strict");
+require("../assets/anniversary-puzzle/data.js");
+const d=anniversaryPuzzleData,{tally}=require("../assets/anniversary-puzzle/solver.js");
+const full=[110,93,62,31,16],zero=[0,0,0,0,0],progress=d.pictures.map(()=>zero.slice()),ids=d.pictures.map(p=>p.id);
+const run=(indices,stock=full)=>tally(d,stock,progress,new Set(indices.map(i=>ids[i])));
+assert.deepEqual(run([]).balance,full);
+let r=run([0,1]);
+assert.deepEqual(r.used,[34,10,3,1,0]);
+assert.equal(r.rewards.find(x=>x.id==="gold").amount,1576);
+assert.deepEqual(run([1]).used,d.pictures[1].cost);
+assert.deepEqual(run([0,0]).used,d.pictures[0].cost);
+assert.equal(run([1],zero).funded,false);
+const all=ids.map((_,i)=>i);
+r=run(all);assert.deepEqual(r.balance,zero);assert(r.bonus);
+for(const reward of d.finalRewards)assert.equal(r.rewards.find(x=>x.id===reward.id).amount,reward.amount);
+assert(!run(all,zero).bonus);
+progress[0]=[17,4,2,0,0];assert.deepEqual(run([0]).used,[1,0,0,0,0]);
+progress[0]=d.pictures[0].cost;assert.equal(run([0]).rewards.length,0);
+assert(run(all.slice(1)).bonus);
+d.pictures.forEach((p,i)=>{progress[i]=p.cost;});r=run(all);
+assert.equal(r.chosen.length,0);assert.equal(r.rewards.length,0);assert(!r.bonus);
+console.log("Manual selections, balances, progress and reward totals: OK");
+

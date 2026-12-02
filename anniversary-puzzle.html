@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>周年拼图计算器 - 放三数据合集</title>
+  <link rel="stylesheet" href="assets/anniversary-puzzle/page.css">
+  <script defer src="assets/anniversary-puzzle/data.js"></script>
+  <script defer src="assets/anniversary-puzzle/solver.js"></script>
+  <script defer src="assets/anniversary-puzzle/page.js"></script>
+</head>
+<body><main>
+  <header class="site-header"><img src="assets/fangsan-logo.png" alt="放开那三国"><b>放三数据合集</b><a href="index.html">返回首页</a></header>
+  <section class="heading"><h1>周年拼图计算器</h1><p id="schedule"></p></section>
+  <section class="inventory" aria-labelledby="bag-heading">
+    <h2 id="bag-heading">我的材料</h2><div class="bag" id="bag"></div>
+  </section>
+  <div class="workspace">
+    <section class="results" aria-labelledby="plan-heading">
+      <div class="section-head"><h2 id="plan-heading">本次点亮</h2><button id="clear-selection" disabled>清空选择</button></div>
+      <p class="status" id="status" role="status"></p>
+      <p id="selected-names"></p>
+      <h3>预计获得</h3><div class="reward-list" id="total-rewards"></div>
+      <div class="bonus"><div class="section-head"><h3>集齐 13 张奖励</h3><span id="bonus-state"></span></div><div class="reward-list" id="final"></div></div>
+    </section>
+    <section class="album" aria-labelledby="album-heading">
+      <div class="section-head"><h2 id="album-heading">选择拼图</h2><span id="complete"></span></div>
+      <div class="list-head" aria-hidden="true"><span>拼图</span><span>还需材料</span><span>整图奖励</span></div>
+      <div id="atlas"></div>
+    </section>
+  </div>
+</main></body></html>
