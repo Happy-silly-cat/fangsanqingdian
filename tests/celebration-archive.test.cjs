@@ -24,6 +24,32 @@ function loadCatalog(snapshots, search = '') {
   return context.window;
 }
 
+test('anniversary resolves the nested transformation pack without replacing National Day', () => {
+  const ctx = { window: { celebrationEventSnapshots: loadSnapshots() } };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/celebration-events/2026-13th-anniversary.js'), 'utf8'), ctx);
+  const snapshots = ctx.window.celebrationEventSnapshots;
+  const latest = loadCatalog(snapshots).celebrationCurrentData;
+  assert.equal(latest.archiveId, '2026-13th-anniversary');
+  assert.deepEqual([latest.event.start, latest.event.end, latest.event.exchangeEnd],
+    ['2026-12-03 00:00:00', '2026-12-08 23:59:59', '2026-12-09 23:59:59']);
+  assert.equal(latest.exchanges.length, 10);
+  const entry = latest.exchanges.find(x => x.id === 100002);
+  assert.equal(entry.reward.id, 20832);
+  assert.equal(entry.limit, 1);
+  assert.deepEqual(Object.fromEntries(entry.cost.map(i => [i.id, i.amount])),
+    {60694:50, 60695:50, 60696:50, 60697:50, 60698:220});
+  const gift = latest.packages.find(p => p.id === 20832);
+  assert.deepEqual(gift.choices.map(i => [i.id,i.amount]), [[20725,1],[20210,40],[60112,3800],[60070,6000]]);
+  const inner = latest.packages.find(p => p.id === 20725);
+  assert.equal(new Set(inner.choices.map(i => i.id)).size, 36);
+  assert.ok(inner.choices.every(i => i.amount === 1));
+  assert.equal(latest.calculation.materialName, '迷你貂蝉');
+  assert.equal(latest.calculation.defaultMaxBuys, 96);
+  assert.equal(latest.calculation.starRewards.length, 12);
+  assert.ok(Object.values(latest.itemIcons).every(icon => fs.existsSync(path.join(root,icon))));
+  assert.equal(loadCatalog(snapshots,'?event=2026-national-day').celebrationCurrentData.calculation.materialName, '红灯笼');
+});
+
 test('National Day archive retains task days, redemption day and recorded probabilities', () => {
   const data = loadCatalog(loadSnapshots()).celebrationCurrentData;
   assert.equal(data.archiveId, '2026-national-day');
