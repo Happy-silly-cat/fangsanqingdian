@@ -456,9 +456,12 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      gap: 6px;
       min-height: 24px;
       flex: 0 0 auto;
     }
+
+    .visit-counter[hidden] { display: none; }
 
     .visit-counter img {
       display: block;
@@ -782,7 +785,9 @@
       <p class="copyright-note">
         本站为玩家自制的学习交流工具，非官方页面，与游戏官方无关。页面中如使用了游戏内截图、图标或相关素材，仅用于非商业性资料整理与交流展示，相关素材版权归原权利方所有。如有侵权或不当使用，请联系删除。
       </p>
-      <span class="visit-counter" id="visitCounter" aria-label="网页访问量"></span>
+      <span class="visit-counter" id="visitCounter" title="自 2026/12/03 起统计的首页访问次数，不含旧服务记录" hidden>
+        首页访问量 <span id="visitCountValue" role="status">加载中…</span>
+      </span>
     </footer>
   </main>
 
@@ -821,10 +826,22 @@
     });
 
     if (window.location.hostname === "happy-silly-cat.github.io") {
-      const counterImage = document.createElement("img");
-      counterImage.src = "https://hitscounter.dev/api/hit?url=https%3A%2F%2Fhappy-silly-cat.github.io%2Ffangsanqingdian%2F&label=%E8%AE%BF%E9%97%AE%E9%87%8F&icon=github&color=%235bc0a2";
-      counterImage.alt = "网页访问量";
-      visitCounter.appendChild(counterImage);
+      visitCounter.hidden = false;
+      const value = document.getElementById("visitCountValue");
+      const badge = new Image();
+      const unavailable = () => { value.textContent = "暂不可用"; };
+      const timeout = window.setTimeout(unavailable, 8000);
+      badge.onload = () => {
+        window.clearTimeout(timeout);
+        value.replaceChildren(badge);
+      };
+      badge.onerror = () => {
+        window.clearTimeout(timeout);
+        unavailable();
+      };
+      badge.alt = "首页累计访问次数";
+      badge.referrerPolicy = "no-referrer";
+      badge.src = "https://hits.dwyl.com/Happy-silly-cat/fangsanqingdian.svg?style=flat-square";
     }
   </script>
 </body>
