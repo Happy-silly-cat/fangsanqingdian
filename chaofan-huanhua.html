@@ -257,9 +257,14 @@
       if (!talent || level < talent.level) return '';
       return `<div class="target-special-effect"><span class="attribute-scope scope-special">特殊天赋</span><p class="talent-description">${escapeHtml(talent.description)}</p></div>`;
     };
-    const levelCosts = data.levelCosts;
-    // The source table is cumulative: item n is the total needed to reach level n.
-    const cumulativeCostAt = (level) => level > 0 ? (levelCosts[level - 1] || 0) : 0;
+    // strength_item_use lists the experience for each level, not cumulative pill counts.
+    const expPerPill = 500;
+    const cumulativeExp = [0];
+    for (const levelExp of data.levelCosts) {
+      cumulativeExp.push(cumulativeExp[cumulativeExp.length - 1] + levelExp);
+    }
+    const pillsNeeded = (from, to) =>
+      Math.ceil(Math.max(0, cumulativeExp[to] - cumulativeExp[from]) / expPerPill);
     const skinGrid = document.getElementById('skinGrid');
     const startLevel = document.getElementById('startLevel');
     const targetLevel = document.getElementById('targetLevel');
@@ -419,7 +424,7 @@
         const propertyHtml = isBase
           ? `<div class="detail-line">${renderAttributes(skin.base)}</div>`
           : `<div class="detail-line">${renderAttributes(levelAttributes(skin, row.level))}</div>`;
-        const costHtml = isBase ? '<span class="section-note">无消耗</span>' : `<span class="material-chip"><img src="assets/chaofan-items/chaofanjingyandan.png" alt="超凡经验丹"><strong>×${fmt(levelCosts[row.level - 1] || 0)}</strong></span>`;
+        const costHtml = isBase ? '<span class="section-note">无消耗</span>' : `<span class="material-chip"><img src="assets/chaofan-items/chaofanjingyandan.png" alt="超凡经验丹"><strong>×${fmt(pillsNeeded(0, row.level))}</strong></span>`;
         return `<tr><td class="level-cell">${isBase ? '基础' : `${row.level}级`}</td><td>${costHtml}</td><td>${propertyHtml}</td><td>${renderTalentList(row.talents)}</td><td>${renderSpecial(row.special)}</td></tr>`;
       }).join('');
     };
@@ -431,7 +436,7 @@
       const to = normalizeLevel(targetLevel.value);
       startLevel.value = String(from);
       targetLevel.value = String(to);
-      const totalCost = Math.max(0, cumulativeCostAt(to) - cumulativeCostAt(from));
+      const totalCost = pillsNeeded(from, to);
       selectedBody.onload = () => { if (data.skins[selectedSkinIndex] === skin) showEffectForSkin(skin); };
       selectedBody.onerror = () => { selectedBody.onerror = null; selectedBody.src = skin.headIcon || 'assets/chaofan-items/chaofan.png'; };
       selectedBody.src = skin.bodyImage || skin.headIcon; selectedBody.alt = `${skin.dressName}人物大图`; selectedBodyTrigger.setAttribute('aria-label', `查看${skin.dressName}人物大图`);
